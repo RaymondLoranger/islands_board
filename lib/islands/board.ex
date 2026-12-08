@@ -25,7 +25,7 @@ defmodule Islands.Board do
   @enforce_keys [:islands, :misses]
   defstruct [:islands, :misses]
 
-  @typedoc "A map assigning islands to their island types"
+  @typedoc "A map pairing each island type to an island"
   @type islands :: %{Island.type() => Island.t()}
   @typedoc "A board struct for the Game of Islands"
   @type t :: %Board{islands: islands, misses: Island.coords()}
@@ -93,8 +93,8 @@ defmodule Islands.Board do
   def misses(%Board{misses: misses} = _board), do: MapSet.size(misses)
 
   @doc """
-  Returns a map assigning the CSS grid position of each island
-  on `board` to its island type.
+  Returns a map pairing each island type to the CSS grid position of an island
+  on `board`.
 
   ## Examples
 
@@ -121,8 +121,7 @@ defmodule Islands.Board do
   end
 
   @doc """
-  Returns a map assigning the list of hit "cells" of each island
-  on `board` to its island type.
+  Returns a map of hit "cells" for each island on `board`, keyed by island type.
 
   ## Examples
 
@@ -157,8 +156,7 @@ defmodule Islands.Board do
   end
 
   @doc """
-  Returns a map assigning to `:squares` the list of square numbers
-  from `board`'s misses.
+  Returns a map pairing the square numbers from `board`'s misses to `:squares`.
   """
   @spec miss_squares(t) :: %{:squares => [Coord.square()]}
   def miss_squares(%Board{misses: misses} = _board) do
@@ -167,8 +165,8 @@ defmodule Islands.Board do
 
   ## Private functions
 
-  # We ensure we're only checking the islands that we are not replacing.
-  # We don’t care about the one we're replacing because it’s going away.
+  # We are checking all the islands except the one being replaced.
+  # We don’t care about the one being replaced as it’s going away.
   @spec overlaps_existing_islands?(Island.t(), islands) :: boolean
   defp overlaps_existing_islands?(new_island, islands) do
     Enum.any?(islands, fn {type, island} ->
